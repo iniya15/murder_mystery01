@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Varsha Files</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#2a0b0e,#070607 60%) fixed;color:#e8dfd0;font:17px/1.6 'Special Elite',Courier,monospace}
+.tape{background:repeating-linear-gradient(45deg,#d9a400 0 18px,#111 18px 36px);height:14px}
+main{max-width:820px;margin:auto;padding:24px}
+h1{font-size:2.6rem;color:#c1121f;text-align:center;letter-spacing:4px;margin:12px 0}
+h2,h3{color:#e5383b}
+button,select,input{font:inherit;padding:8px 14px;background:#150d0e;color:#e8dfd0;border:1px solid #7d1a20;cursor:pointer;margin:4px 4px 4px 0;max-width:100%}
+button:hover:enabled,button.on{background:#7d1a20}
+button:disabled{opacity:.4;cursor:not-allowed}
+.file{display:block;width:100%;text-align:left;padding:16px}
+.paper{background:#e9e0cc;color:#1d1712;padding:18px;margin:12px 0;box-shadow:0 6px 20px #000;transform:rotate(-.4deg)}
+textarea{width:100%;min-height:90px;background:#150d0e;color:#e8dfd0;font:inherit;padding:10px}
+</style>
+</head>
+<body>
+<div class="tape"></div>
+<main id="app"></main>
+<script>
+// Edit your birthday message here
+const BIRTHDAY = 'Happy birthday, Varsha. You never trust the obvious answer, and I love that about you. Love, Iniya.';
+
+const CASES = [
+{t:'The Room That Wasn’t There',
+r:'Greyhaven, October 17. Clara Moss checked into Room 214 of the Bellweather Hotel. By morning she was floating in the harbour. Manager Victor Hale says the hotel has no Room 214.',
+e:[['Guest register','9:40 PM. Clara Moss, Room 214. Someone has tried to scratch out the number.'],
+['Old blueprint','A narrow room sits past 213. A renovation invoice to seal its front wall is signed V. Hale. A staff door remains.'],
+['Phone log','10:15 PM: call from extension 214 to reception. “Someone outside has a key.”'],
+['Key book','10:10 PM: master key signed out. Initials: V.H.'],
+['Photograph','Noah’s photo, stamped 10:16 PM: Martha at the front desk, phone in hand.']],
+i:[['Martha, receptionist',[['What happened at 10:15?','She rang me. I froze at the desk.'],['Who else had a key?','Only Mr Hale carries the master.','Key book']]],
+['David, bellboy',[['See anything?','I’m 6’3". I see everything. Except that night. I was eating.'],['Is there a Room 214?','I bumped my head on its door frame. Rooms that don’t exist shouldn’t hurt.']]],
+['Noah, photographer',[['Where were you?','In the lobby, photographing the desk.']]]],
+tl:['Clara checks in','Master key signed out','Clara calls reception','Noah’s photo of the desk','Clara is found in the harbour'],
+q:[['Who killed Clara?',['Martha','Victor','Noah'],1],['What proves it best?',['The key book, and Martha being at the desk','The scratched register','Victor being rude'],0]],
+s:'Victor used the master key and the staff door. Martha was at the desk and Noah was photographing her. In Clara’s coat: a note reading “Evelyn was right.”'},
+
+{t:'The Letters Nobody Sent',
+r:'Librarian Lena Frost is found dead among the archives. Days later, your friends receive letters she never posted.',
+e:[['Letter to Aria','“You will definately learn what he did at the Bellweather.” The handwriting is forged.'],
+['Margin note','Professor Crane’s grading: “This argument is definately weak.”'],
+['Aiza’s selfie','8:20 PM. Behind her, Lena’s green lamp is whole.'],
+['Police note','The smashed green lamp was never made public.']],
+i:[['Aiza',[['What do you remember?','EVERYTHING. The lamp was the most gorgeous thing in the history of lamps!'],['Anything odd in the letters?','One spelling mistake. It physically hurt me. My 4.5 GPA is still recovering.','Letter to Aria']]],
+['Aria',[['Did you read your letter?','Yes. I will not repeat gossip. It is against my principles.'],['Even if it helps catch a killer?','Then it is not gossip. Take it.']]],
+['Professor Crane',[['When did you leave?','Eight o’clock. I never went back.'],['What do you know of the scene?','Dreadful. That poor green lamp, in pieces.','Police note']]]],
+tl:['Crane says he left','Aiza’s selfie with the lamp whole','Lena is attacked and the lamp breaks','The forged letters arrive'],
+q:[['Who killed Lena?',['Aria','Aiza','Professor Crane'],2],['What gives him away?',['He is strict','He knew about the lamp and shares the spelling mistake','He left early'],1]],
+s:'Crane returned, killed Lena and sent forged letters to turn your friends on each other. His bank book shows payments from V. Hale.'},
+
+{t:'The Last Photograph',
+r:'Photographer Tom Ashby is strangled in his darkroom. One print survives: a party, with one guest cut out.',
+e:[['Cut photograph','The window behind the hole reflects a red scarf stitched “M.H.” Arthur is still in the shot, so it was taken before he left.'],
+['Cloakroom ticket','Ticket 31: one red scarf, checked in by “Mr Hale”.'],
+['Train stub','Arthur’s ticket, punched at 9:00 PM.'],
+['Tom’s diary','“He’ll kill to keep that night off film.”']],
+i:[['Arthur',[['Were you there?','Briefly. I left at nine. Leaving early is an art.'],['Who wore red?','Not me. Red tries too hard. Marcus loved it.','Cut photograph']]],
+['Nora',[['Spill the gossip?','Sit down. Marcus Hale, Victor’s son, SWEARS he was abroad. Please.']]],
+['Marcus Hale',[['Where were you?','Overseas. I never attended.']]]],
+tl:['The party photo is taken','Arthur’s train leaves at nine','Tom develops the print','Tom is killed and the print is cut'],
+q:[['Who killed Tom?',['Marcus Hale','Arthur','Nora'],0],['Which lie breaks?',['Arthur left early','He claims he was abroad, but his scarf is in the photo','Nora gossips'],1]],
+s:'Marcus was at the party, the night Evelyn Hart vanished. He killed Tom to erase himself from it.'},
+
+{t:'A Perfectly Good Alibi',
+r:'Martha calls you: “I’ll tell you everything.” At 11 PM she falls from the lighthouse. It was not a fall.',
+e:[['Ferry ticket','Dr Hollis’s alibi: the 10:30 ferry to the mainland. Sold at 9:00 PM. The ticket is unpunched.'],
+['Harbour log','9:50 PM: all ferries cancelled for the storm.'],
+['Set list','Ivory’s concert ended at 11:30. Noah requested the encore. At the bottom, Ivory’s usual signature: a tiny bird and ♪.'],
+['Autopsy','Signed by Hollis. So was Clara’s, ruled “accidental drowning”.']],
+i:[['Ivory, singer and your best friend',[['Did you see Noah?','Front row, all night. I’d know. I was the one singing, beautifully.'],['Are you okay?','Ask me after the last file.','Autopsy']]],
+['Delilah',[['Where were you?','Crying at the concert, then laughing about crying. Noah handed me tissues.']]],
+['Dr Hollis',[['Where were you at 11?','On the 10:30 ferry. Here is my ticket.'],['How was the crossing?','Smooth as glass.','Harbour log']]]],
+tl:['Ferry ticket is bought','Ferries are cancelled','Martha falls','The concert ends'],
+q:[['Who killed Martha?',['Noah','Delilah','Dr Hollis'],2],['Why is the alibi impossible?',['The ferry never sailed','The concert ran late','Doctors lie'],0]],
+s:'No ferry sailed. Hollis silenced Martha. Every killer so far was paid by one man: Victor Hale.'},
+
+{t:'The Person Behind the Files',lock:true,
+r:'The last file is a sheet of music, a diary and a ledger. Who killed Evelyn Hart, and who has been leading you here?',
+e:[['Sheet music','A handwritten melody. The margin note is signed with a tiny bird and ♪, exactly how Ivory signs her set lists.'],
+['Evelyn’s diary','“If they get me, my songbird saw it. She will know who can finish this.”'],
+['Ledger','Victor paid Crane, Marcus and Hollis the morning after Evelyn vanished.'],
+['Last recording','Evelyn: “Victor, put it down.” Then silence.']],
+i:[['Ivory',[['Did you send the files?','...You’re holding my handwriting.','Sheet music'],['Why me?','Because you never trust the obvious answer. And I was too scared to do it alone.']]]],
+tl:['Evelyn investigates the hotel','Victor kills Evelyn while Ivory hides','Victor pays for silence','Clara reopens the story and dies','Varsha receives the first file'],
+q:[['Who killed Evelyn?',['Victor Hale','Marcus Hale','Ivory'],0],['Who sent the files?',['Aiza','Arthur','Ivory'],2]],
+s:'Victor killed Evelyn. Ivory saw it from behind the stage curtain and spent three years gathering proof. With your verdict, Victor is finally arrested.'}
+];
+
+let solved = 0;
+try { solved = +localStorage.getItem('vf-solved') || 0; } catch (e) {}
+const app = document.getElementById('app');
+let c, n, tab, seen, order;
+
+function el(tag, text, parent = app, cls) {
+  const x = document.createElement(tag);
+  x.textContent = text;
+  if (cls) x.className = cls;
+  parent.append(x);
+  return x;
+}
+function btn(text, fn, parent, cls) {
+  const b = el('button', text, parent, cls);
+  b.onclick = fn;
+  return b;
+}
+function home() {
+  app.innerHTML = '';
+  el('h1', 'THE VARSHA FILES');
+  el('p', '“You think you know everyone around you. You don’t. Start with the first file. Don’t trust the obvious answer.”', app, 'paper');
+  CASES.forEach((k, i) => {
+    const state = i < solved ? 'SOLVED' : i === solved ? 'OPEN' : 'LOCKED';
+    btn(`CASE 00${i + 1} · ${k.t} [${state}]`, () => open(i), app, 'file').disabled = i > solved;
+  });
+  btn('Reset progress', () => {
+    solved = 0;
+    try { localStorage.removeItem('vf-solved'); } catch (e) {}
+    home();
+  });
+}
+function open(i) {
+  n = i; c = CASES[i]; tab = 'Report'; seen = new Set();
+  order = [...c.tl.keys()].reverse();
+  order.push(order.shift());
+  if (!c.lock) return draw();
+  app.innerHTML = '';
+  el('h2', 'SEALED FILE');
+  el('p', 'Enter the number of the room that wasn’t there.');
+  const code = el('input', '');
+  btn('Unlock', () => code.value.trim() === '214' ? draw() : code.value = '');
+  btn('Back', home);
+}
+function draw() {
+  app.innerHTML = '';
+  btn('← All files', home);
+  el('h2', `CASE 00${n + 1}: ${c.t}`);
+  ['Report', 'Evidence', 'Interviews', 'Timeline', 'Verdict'].forEach(t =>
+    btn(t, () => { tab = t; draw(); }, app, t === tab ? 'on' : ''));
+  const box = el('div', '');
+  if (tab === 'Report') {
+    el('p', c.r, box, 'paper');
+    el('h3', 'Detective notebook', box);
+    const note = el('textarea', '', box);
+    try { note.value = localStorage.getItem('vf-note' + n) || ''; } catch (e) {}
+    note.oninput = () => { try { localStorage.setItem('vf-note' + n, note.value); } catch (e) {} };
+  }
+  if (tab === 'Evidence') c.e.forEach(([name, text]) => {
+    const p = el('div', '', box);
+    btn(name, () => {
+      seen.add(name);
+      if (!p.querySelector('.paper')) el('div', text, p, 'paper');
+    }, p, 'file');
+  });
+  if (tab === 'Interviews') {
+    el('p', 'Open evidence to unlock new questions.', box);
+    c.i.forEach(([who, qs]) => {
+      el('h3', who, box);
+      const area = el('div', '', box);
+      qs.filter(q => !q[2] || seen.has(q[2])).forEach(([q, a]) => {
+        const row = el('div', '', area);
+        btn(q, () => { if (!row.querySelector('.paper')) el('div', a, row, 'paper'); }, row);
+      });
+    });
+  }
+  if (tab === 'Timeline') {
+    el('p', 'Put the events in order, earliest first.', box);
+    order.forEach((id, pos) => {
+      const row = el('div', '', box);
+      btn('▲', () => { [order[pos - 1], order[pos]] = [id, order[pos - 1]]; draw(); }, row).disabled = !pos;
+      el('span', c.tl[id], row);
+    });
+    const out = el('p', '', box);
+    btn('Check timeline', () => out.textContent = order.every((id, i) => id === i) ? 'It fits.' : 'Something is out of place.', box);
+  }
+  if (tab === 'Verdict') {
+    const picks = c.q.map(([q, opts]) => {
+      el('h3', q, box);
+      const s = el('select', '', box);
+      ['Choose…', ...opts].forEach(o => el('option', o, s));
+      return s;
+    });
+    const out = el('div', '', box);
+    btn('Accuse', () => {
+      out.innerHTML = '';
+      if (!picks.every((s, i) => s.selectedIndex - 1 === c.q[i][2]))
+        return el('p', 'The killer smiles. Your theory has a hole in it.', out);
+      solved = Math.max(solved, n + 1);
+      try { localStorage.setItem('vf-solved', solved); } catch (e) {}
+      el('p', 'CASE SOLVED. ' + c.s, out, 'paper');
+      if (c.lock) el('h2', BIRTHDAY, out);
+      btn('Return to files', home, out);
+    }, box);
+  }
+}
+home();
+</script>
+</body>
+</html>
